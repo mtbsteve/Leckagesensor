@@ -58,6 +58,12 @@ globals:
     type: bool
     restore_value: true
     initial_value: 'false'
+  - id: low_cnt                        # Regel 2: Minuten unter Ruhebasis
+    type: int
+    initial_value: '0'
+  - id: steady_cnt                     # Regel 2: davon Minuten seit der letzten Zapfung
+    type: int
+    initial_value: '0'
 
 switch:
   - platform: template
@@ -93,6 +99,9 @@ button:
       - lambda: |-
           id(leak_latched) = false;
           id(leak_micro).publish_state(false);
+          id(low_cnt) = 0;
+          id(steady_cnt) = 0;
+          id(leak_large).publish_state(false);
 
 sensor:
   - platform: dallas_temp
@@ -173,11 +182,13 @@ interval:
       - lambda: |-
           const int N = 60, GAP = 15;                // Basisfenster: 15–59 min zurück
           static float h[60];
-          static int n = 0, i = 0, low_cnt = 0, rise_cnt = 0;
+          static int n = 0, i = 0, rise_cnt = 0;
           static float last_q = NAN;
           float dt = id(delta_t).state;
           if (isnan(dt) || !id(heater_on).state) {
-            n = 0; i = 0; low_cnt = 0; rise_cnt = 0;
+            n = 0; i = 0; rise_cnt = 0;
+            id(low_cnt) = 0; id(steady_cnt) = 0;
+            if (!id(heater_on).state) last_q = NAN;  // Heizung aus: Ruhebasis neu lernen
             id(leak_micro).publish_state(id(leak_latched));
             id(leak_large).publish_state(false);
             return;
@@ -197,7 +208,8 @@ interval:
           }
           float base = sum / (N - GAP);
           bool q = (mx - mn) < 0.10f;                // keine Entnahme im Basisfenster
-          if (q) last_q = base;
+          // Ruhebasis nicht auf einen gleichmäßigen Dauerfluss nachziehen
+          if (q && (isnan(last_q) || base > last_q - 0.3f)) last_q = base;
 
           id(quiet).publish_state(q);
           id(dt_base).publish_state(base);
@@ -212,6 +224,8 @@ interval:
           }
           id(leak_micro).publish_state(id(leak_latched));
 
-          // Regel 2: >90 min deutlich unter letzter Ruhebasis -> Dauerfluss
-          if (!isnan(last_q) && cur < last_q - 0.3f) low_cnt++; else low_cnt = 0;
-          id(leak_large).publish_state(low_cnt >= 90);
+          // Regel 2: >0,3 K unter letzter Ruhebasis, 90 min ohne neue Zapfung oder 240 min insgesamt -> Dauerfluss
+          if (!isnan(last_q) && cur < last_q - 0.3f) { id(low_cnt)++; id(steady_cnt)++; }
+          else { id(low_cnt) = 0; id(steady_cnt) = 0; }
+          if (ago(0) < ago(5) - 0.2f) id(steady_cnt) = 0;   // neue Zapfung: ΔT fällt > 0,2 K in 5 min
+          id(leak_large).publish_state(id(steady_cnt) >= 90 || id(low_cnt) >= 240);

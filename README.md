@@ -21,7 +21,7 @@ Im Stillstand verteilt natürliche Konvektion im waagerechten Rohr die Wärme bi
 
 **Regel 1 – Mikroleck:** ΔT (Mittel der letzten 5 min) liegt 3 min lang mehr als 0,10 K über der gleitenden Basis (Mittel von 15–60 min zurück), und im Basisfenster gab es keine Entnahme (Schwankung < 0,10 K). Der Verdacht wird gespeichert und bleibt bis zur Quittierung in Home Assistant bestehen – auch über einen Neustart.
 
-**Regel 2 – Dauerfluss:** ΔT liegt länger als 90 min mehr als 0,3 K unter der letzten Ruhebasis. Noch nicht durch eine Messung bestätigt.
+**Regel 2 – Dauerfluss:** ΔT liegt mehr als 0,3 K unter der letzten Ruhebasis, und zwar 90 min lang ohne neue Zapfung oder insgesamt 240 min lang. Als neue Zapfung gilt ein Abfall von ΔT um mehr als 0,2 K in 5 min; sie startet die 90 min neu, damit mehrere Zapfungen kurz hintereinander (z. B. Duschen) keinen Fehlalarm auslösen. Die Ruhebasis wird nicht auf ein um mehr als 0,3 K niedrigeres Niveau nachgezogen, sonst würde ein gleichmäßiger Dauerfluss als neue Ruhe gelten. Quittieren setzt den Alarm zurück; hält der Zustand an, kommt er nach 90 min wieder. Bisher nur mit aufgezeichneten und simulierten Verläufen geprüft, noch nicht durch eine Messung bestätigt.
 
 Eine Mengenangabe in L/h liefert das Verfahren nicht.
 
@@ -120,7 +120,7 @@ Den Offset am Rohr nicht neu kalibrieren: Die Heizzone braucht nach dem Abschalt
 | ΔT Abweichung von Basis | aktuelles ΔT (5-min-Mittel) minus Basis – das eigentliche Messsignal |
 | Ruhephase (Basis gültig) | An = im Basisfenster keine Entnahme; nur dann kann Regel 1 auslösen |
 | Leckage-Verdacht Mikro | Problem = Sprung erkannt, bleibt bis Quittierung |
-| Leckage-Verdacht Dauerfluss | Problem = > 90 min deutlich unter Ruhebasis |
+| Leckage-Verdacht Dauerfluss | Problem = 90 min ohne neue Zapfung (oder insgesamt 240 min) deutlich unter Ruhebasis; endet von selbst oder durch Quittieren |
 | Leck-Schwelle Anstieg | Schwelle für Regel 1 (Standard 0,10 K) |
 | Kalibrierung Offset | gespeicherter Sensor-Offset (Diagnose) |
 
@@ -128,6 +128,8 @@ Den Offset am Rohr nicht neu kalibrieren: Die Heizzone braucht nach dem Abschalt
 
 - Ein Leck, das während einer Zapfung beginnt, erzeugt keinen Sprung aus der Ruhe und wird von Regel 1 nicht erkannt. Abhilfe (geplant): nächtliches Plateau mit dem Median der letzten Nächte vergleichen.
 - Regel 1 kann nur aus einer Ruhephase heraus auslösen (60 min ohne Entnahme).
+- Regel 2 meldet bei Dauerfluss mit zusätzlichen Zapfungen oder schwankendem Durchfluss erst nach bis zu 240 min.
+- Senkt sich das Ruheniveau dauerhaft um mehr als 0,3 K, meldet Regel 2 wiederholt. Abhilfe: Heizung mindestens 1 min aus- und wieder einschalten, dann wird die Ruhebasis neu gelernt.
 - Die Kennlinie ist nicht monoton; Verhalten bei 1–5 L/h noch nicht gemessen.
 - Trinkwasser: Die Heizung legt lokal ca. 1 K auf. Sicherheitsabschaltung bei 30 °C Rohrtemperatur.
 - Kondensat: Isolierung dicht halten.
