@@ -166,6 +166,7 @@ binary_sensor:
 interval:
   # Sicherheitsabschaltung: Heizung aus bei > 30 °C oder Sensorausfall
   - interval: 60s
+    startup_delay: 60s                 # erst prüfen, wenn Messwerte vorliegen
     then:
       - if:
           condition:

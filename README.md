@@ -96,7 +96,7 @@ Eine Mengenangabe in L/h liefert das Verfahren nicht.
 2. `leak-thermal.yaml` in den ESPHome Builder übernehmen, einmal per USB flashen.
 3. Im Log unter `Found devices` beide Sensoradressen ablesen, per Handwärme zuordnen und unter `substitutions` eintragen, neu flashen.
 4. Gerät in Home Assistant einbinden (wird meist automatisch erkannt).
-5. Automation aus `homeassistant/automation_leckage.yaml` anlegen, Entity-IDs prüfen.
+5. Automationen aus `homeassistant/automation_leckage.yaml` (Leckage-Verdacht) und `homeassistant/automation_heizung.yaml` (Heizung aus oder Sensor nicht erreichbar) anlegen, Entity-IDs prüfen.
 
 ## Inbetriebnahme
 
@@ -136,4 +136,4 @@ Den Offset am Rohr nicht neu kalibrieren: Die Heizzone braucht nach dem Abschalt
 
 ## Sicherheit
 
-Die Heizleistung ist durch den Widerstand der Matte begrenzt (22 Ω an 5 V = max. 1,14 W). Zusätzlich schaltet die Firmware die Heizung bei > 30 °C oder Sensorausfall ab. Nutzung auf eigene Verantwortung.
+Die Heizleistung ist durch den Widerstand der Matte begrenzt (22 Ω an 5 V = max. 1,14 W). Zusätzlich schaltet die Firmware die Heizung bei > 30 °C oder Sensorausfall ab; die Prüfung beginnt 60 s nach dem Start, wenn Messwerte vorliegen. Die Heizung bleibt danach aus, bis sie von Hand wieder eingeschaltet wird – ohne Heizung werden keine Lecks erkannt. Nutzung auf eigene Verantwortung.

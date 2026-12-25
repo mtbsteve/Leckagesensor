@@ -1,0 +1,25 @@
+# Home Assistant: Einstellungen -> Automatisierungen -> Neu -> ⋮ -> In YAML bearbeiten
+# Entity-IDs ggf. an deine Installation anpassen (Geräteseite -> Entität -> Zahnrad)
+alias: "Leckage-Sensor: Heizung aus"
+triggers:
+  - trigger: state
+    entity_id: switch.leckage_sensor_heizung
+    to: "off"
+    for: "00:05:00"
+    id: aus
+  - trigger: state
+    entity_id: switch.leckage_sensor_heizung
+    to: "unavailable"
+    for: "00:05:00"
+    id: weg
+actions:
+  - action: notify.notify
+    data:
+      title: "Leckage-Sensor inaktiv"
+      message: >-
+        {% if trigger.id == 'aus' %}
+        Die Heizung ist seit 5 min aus, Lecks werden nicht erkannt. Bitte prüfen und wieder einschalten.
+        {% else %}
+        Der Sensor ist seit 5 min nicht erreichbar, Lecks werden nicht erkannt.
+        {% endif %}
+mode: single
